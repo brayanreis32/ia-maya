@@ -29,8 +29,11 @@ PESQUISA_WEB = True
 # ---------------------------------------------------------------------------
 # Palavra de ativação
 # ---------------------------------------------------------------------------
-# Palavras que acordam a Maya (em minúsculas, como o reconhecedor escreve).
-PALAVRAS_ATIVACAO = ["maya", "maia"]
+# Frases que acordam a Maya (em minúsculas). Precisa falar a frase inteira.
+FRASES_ATIVACAO = ["oi maya", "oi maia", "ei maya", "ei maia", "olá maya", "olá maia"]
+# Quanto maior (até 1.0), mais certeza ela precisa ter para acordar. Se ela não acordar
+# quando você chama, diminua para 0.7. Se acordar sozinha, aumente para 0.9.
+CONFIANCA_ATIVACAO = 0.8
 
 # ---------------------------------------------------------------------------
 # Voz para texto (Whisper)
@@ -43,7 +46,7 @@ SILENCIO_PARA_PARAR = 1.2
 # Tempo máximo de uma frase (segundos)
 TEMPO_MAXIMO_FALA = 15
 # Depois de responder, ela continua ouvindo por alguns segundos (sem precisar dizer "Maya")
-CONVERSA_CONTINUA = True
+CONVERSA_CONTINUA = False
 # Sensibilidade ao silêncio. Aumente se ela nunca parar de gravar (ambiente barulhento).
 LIMIAR_SILENCIO = 500
 

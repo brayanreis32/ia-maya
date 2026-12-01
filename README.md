@@ -1,6 +1,6 @@
 # Maya — assistente de voz para Windows
 
-A Maya fica escutando em segundo plano. Quando você diz **"Maya"**, ela apita, ouve o seu pedido, responde em voz alta e executa a tarefa.
+A Maya fica escutando em segundo plano. Quando você diz **"oi Maya"**, ela apita, ouve o seu pedido, responde em voz alta e executa a tarefa.
 
 Ao ser chamada, a **personagem da Maya** aparece no canto inferior direito da tela, de headset, atrás de um notebook. Ela olha para você e mostra ondas de som enquanto ouve (azul), digita no notebook enquanto pensa (roxo) e mexe a boca junto com a voz quando fala (ciano). Depois ela desce e some. Para trocar pela bolha animada, use `ANIMACAO = "bolha"` no `config.py`. Para fechar a Maya, clique com o botão direito no ícone azul perto do relógio e escolha **Sair**.
 
@@ -18,7 +18,7 @@ A voz é feminina e neural (Francisca, a mesma do Microsoft Edge), gratuita, mas
 - **pesquisa na internet** em tempo real (notícias, jogos, preços);
 - **lembra de você**: nome, gostos e o que você pedir para guardar (arquivo `memoria.json`);
 - **vê a sua tela**: *"Maya, o que é esse erro na minha tela?"*;
-- **continua ouvindo** alguns segundos depois de responder, sem você precisar dizer "Maya" de novo.
+- **pode continuar ouvindo** alguns segundos depois de responder (`CONVERSA_CONTINUA = True` no `config.py`; vem desligado).
 
 - **usa o computador sozinha**: vê a tela, clica e digita para fazer o que não tem ferramenta pronta (*"entra no Discord e abre o servidor X"*, *"procura o contato da Ana no WhatsApp e manda oi"*). Para parar na hora, jogue o mouse no **canto superior esquerdo** da tela;
 - **manda WhatsApp e faz ligações** (pelo WhatsApp do PC e pelo app Vincular ao Celular). Antes de enviar, ligar, comprar ou apagar algo, ela sempre pergunta se pode.
@@ -75,7 +75,7 @@ Depois com voz:
 ```bat
 iniciar_maya.bat
 ```
-Diga **"Maya"**, espere o apito e fale o pedido. Na primeira vez, o Whisper baixa sozinho (cerca de 500 MB).
+Diga **"oi Maya"**, espere o apito e fale o pedido. Na primeira vez, o Whisper baixa sozinho (cerca de 500 MB).
 
 ### 6. Rodar sem a tela preta e iniciar com o Windows
 Com o ambiente ativado (`.venv\Scripts\activate`):
@@ -125,7 +125,8 @@ O iPhone só deixa a Siri ouvir com a tela bloqueada, então a Siri vira a "port
 
 | Problema | Solução |
 |---|---|
-| Ela não acorda quando chamo | Fale "Maya" claramente e perto do microfone. Confira o microfone padrão em Configurações → Som. |
+| Ela aparece sozinha | Aumente `CONFIANCA_ATIVACAO` no `config.py` (ex.: 0.9). |
+| Ela não acorda quando chamo | Fale "oi Maya" claramente e perto do microfone. Se não adiantar, diminua `CONFIANCA_ATIVACAO` para 0.7. A janela preta mostra o que ela ouviu em `[ouvi: ...]`. Confira o microfone padrão em Configurações → Som. |
 | Ela nunca para de gravar | Aumente `LIMIAR_SILENCIO` no `config.py` (ex.: 800). |
 | Ela corta a minha frase | Aumente `SILENCIO_PARA_PARAR` (ex.: 2). |
 | Respostas lentas no Ollama | Use `qwen2.5:1.5b` ou mude para o Claude. |

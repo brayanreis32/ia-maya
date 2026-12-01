@@ -96,14 +96,14 @@ def modo_texto(cerebro):
 def modo_voz(cerebro):
     from maya.ouvir import esperar_palavra_ativacao, gravar_pedido, transcrever
 
-    conversa_continua = getattr(config, "CONVERSA_CONTINUA", True)
-    falar("Oi, eu sou a Maya. É só me chamar.")
+    conversa_continua = getattr(config, "CONVERSA_CONTINUA", False)
+    print("Maya pronta. Diga \"oi Maya\" para chamar.")  # inicia em silêncio, sem aparecer
     continuar = False  # depois de responder, ouve mais um pouco sem precisar dizer "Maya"
     while True:
         try:
             if not continuar:
                 estado.mudar("oculto")
-                print(f"\n[ouvindo... diga '{config.PALAVRAS_ATIVACAO[0]}']")
+                print("\n[esperando \"oi Maya\"...]")
                 esperar_palavra_ativacao()
                 estado.mudar("ouvindo", "")
                 bipe()

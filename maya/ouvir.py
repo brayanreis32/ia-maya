@@ -19,18 +19,51 @@ _modelo_vosk = None
 _trava_whisper = threading.Lock()
 
 
+# Frases que acordam a Maya. Precisa ser a frase inteira (ex.: "oi maya"), não só o nome.
+FRASES_PADRAO = ["oi maya", "oi maia", "ei maya", "ei maia", "olá maya", "olá maia"]
+
+# Palavras parecidas ou comuns: ficam na gramática para "absorver" outras falas,
+# assim o reconhecedor não confunde "mãe", "praia", "mas"... com "maya".
+DISTRATORES = [
+    "mãe", "mas", "mais", "maior", "meia", "meio", "mesmo", "praia", "saia", "raia", "maioria", "mamãe",
+    "oi", "ei", "olá", "aí", "ai", "sim", "não", "que", "eu", "você", "ela", "ele", "isso", "já", "e", "é",
+    "a", "o", "de", "do", "da", "um", "uma", "tá", "vai", "vamos", "hoje", "agora", "então", "tudo", "bem",
+]
+
+
+def _frases_ativacao():
+    frases = getattr(config, "FRASES_ATIVACAO", None) or FRASES_PADRAO
+    return [f.lower().strip() for f in frases]
+
+
+def _ouviu_a_frase(resultado, frases, confianca_minima):
+    """Confere se o resultado final tem uma das frases, palavra por palavra, com boa confiança."""
+    palavras = resultado.get("result", [])
+    texto = [p["word"] for p in palavras]
+    for frase in frases:
+        alvo = frase.split()
+        for i in range(len(texto) - len(alvo) + 1):
+            if texto[i : i + len(alvo)] == alvo:
+                confiancas = [p.get("conf", 0) for p in palavras[i : i + len(alvo)]]
+                if min(confiancas) >= confianca_minima:
+                    return True
+    return False
+
+
 def esperar_palavra_ativacao():
-    """Fica ouvindo até alguém dizer "Maya". Usa pouquíssima CPU e funciona offline."""
+    """Fica ouvindo até alguém dizer "oi Maya". Usa pouquíssima CPU e funciona offline."""
     global _modelo_vosk
     from vosk import KaldiRecognizer, Model, SetLogLevel
 
     if _modelo_vosk is None:
         SetLogLevel(-1)
         _modelo_vosk = Model(PASTA_VOSK)
-    modelo = _modelo_vosk
-    # Gramática restrita: o reconhecedor só tenta achar as palavras de ativação.
-    gramatica = json.dumps(config.PALAVRAS_ATIVACAO + ["[unk]"])
-    reconhecedor = KaldiRecognizer(modelo, TAXA, gramatica)
+    frases = _frases_ativacao()
+    confianca_minima = getattr(config, "CONFIANCA_ATIVACAO", 0.8)
+    # Gramática restrita: as frases de ativação + palavras "distratoras" + [unk] (qualquer outra coisa)
+    gramatica = json.dumps(frases + DISTRATORES + ["[unk]"], ensure_ascii=False)
+    reconhecedor = KaldiRecognizer(_modelo_vosk, TAXA, gramatica)
+    reconhecedor.SetWords(True)  # devolve a confiança de cada palavra
 
     fila = queue.Queue()
 
@@ -39,13 +72,13 @@ def esperar_palavra_ativacao():
 
     with sd.RawInputStream(samplerate=TAXA, blocksize=4000, dtype="int16", channels=1, callback=callback):
         while True:
-            bloco = fila.get()
-            if reconhecedor.AcceptWaveform(bloco):
-                texto = json.loads(reconhecedor.Result()).get("text", "")
-            else:
-                texto = json.loads(reconhecedor.PartialResult()).get("partial", "")
-            if any(p in texto.split() for p in config.PALAVRAS_ATIVACAO):
-                return
+            # Só decide com o resultado FINAL da frase (os parciais geram alarmes falsos)
+            if reconhecedor.AcceptWaveform(fila.get()):
+                resultado = json.loads(reconhecedor.Result())
+                if resultado.get("text"):
+                    print(f"[ouvi: {resultado['text']}]")
+                if _ouviu_a_frase(resultado, frases, confianca_minima):
+                    return
 
 
 def gravar_pedido(espera_inicial=5):
